@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>DisasterWatch model lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+body{margin:0;background:#e6eef0;color:#0c2d48;font:16px/1.5 "Source Sans 3",sans-serif}
+header{background:#0c2d48;color:#fff;padding:24px 5vw}header a{color:#fff}
+h1,h2{font-family:"Barlow Condensed",sans-serif;margin:0 0 8px}h1{font-size:3rem}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:18px;padding:20px 5vw}
+section{background:#fff;padding:18px;border-top:5px solid #12708a;overflow-x:auto;min-width:0}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;text-align:left;border-bottom:1px solid #cdd9df}
+</style></head><body>
+<header><h1>Model lab</h1><div id="sum" role="status">Loading results</div><a href="/">Back to the risk map</a></header>
+<main id="m"></main>
+<script>
+const m=document.getElementById('m');
+function box(title,html){const s=document.createElement('section');s.innerHTML=`<h2>${title}</h2>${html}`;m.append(s);return s}
+function chart(title,type,labels,datasets,axis){const s=box(title,'<canvas></canvas>');
+ new Chart(s.querySelector('canvas'),{type,data:{labels,datasets},options:{indexAxis:axis||'x'}})}
+const table=rows=>'<table><tr>'+Object.keys(rows[0]).map(k=>`<th>${k.replaceAll('_',' ')}</th>`).join('')+'</tr>'+
+ rows.map(r=>'<tr>'+Object.values(r).map(v=>`<td>${typeof v==='number'?+v.toFixed(3):v}</td>`).join('')+'</tr>').join('')+'</table>';
+const set=(label,data,c)=>({label,data,backgroundColor:c,borderColor:c});
+fetch('/api/report').then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.detail);
+ document.getElementById('sum').textContent=`${d.days} days of data at ${d.location.join(', ')}. Chosen flood model: ${d.best}. Test years: 2020 to 2025.`;
+ const names=d.flood.map(x=>x.model);
+ chart('Flood models on test years','bar',names,[set('PR-AUC',d.flood.map(x=>x.pr_auc),'#0c2d48'),set('Precision',d.flood.map(x=>x.precision),'#12708a'),set('Recall',d.flood.map(x=>x.recall),'#e06a12')]);
+ box('Flood model details',table(d.flood));
+ chart('Rainfall forecast error (mm, lower is better)','bar',d.rain.map(x=>x.model),[set('MAE',d.rain.map(x=>x.mae),'#12708a'),set('RMSE',d.rain.map(x=>x.rmse),'#0c2d48')],'y');
+ const imp=Object.entries(d.importance).sort((a,b)=>b[1]-a[1]);
+ chart('What drives flood predictions','bar',imp.map(x=>x[0]),[set('Drop in PR-AUC when shuffled',imp.map(x=>x[1]),'#e06a12')],'y');
+ chart('Average monthly rainfall (mm)','line','Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),[set('Rainfall',d.monthly_rain,'#12708a')]);
+ box('Weather types found by K-means',table(d.clusters));
+ box('Most unusual days (Isolation Forest)',table(d.anomalies));
+}).catch(e=>document.getElementById('sum').textContent=e.message);
+</script></body></html>
