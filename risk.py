@@ -13,9 +13,6 @@ def clamp(x): return max(0.0, min(1.0, x))
 def level(score):
     return "critical" if score >= 75 else "high" if score >= 50 else "moderate" if score >= 25 else "low"
 
-def rainfall_level(rain):
-    return "critical" if rain >= 115.6 else "high" if rain >= 64.5 else "low"
-
 FLOOD_FEATURES = ["rain_1d","rain_2d","rain_3d","rain_7d","rain_14d","rain_30d","max_7d","wet_days_14d","season_sin","season_cos"]
 
 def features(rain, i, month):
@@ -63,20 +60,18 @@ def assess(d, lat, lon):
     fire = fire_score(temp[i], hum[i], wind[i], sum(rain[i-6:i+1]))
     band = lambda x: "High" if x >= 0.66 else "Moderate" if x >= 0.33 else "Low"
     r3, r7, elev = sum(rain[i:i+3]), sum(rain[i-6:i+1]), d.get("elevation", 100)
-    temp_band = band((temp[i]-20)/22)
     factors = {
         "flood": [["Rain, next 3 days", f"{r3:.0f} mm", band(r3/200)],
                   ["Rain, past 7 days", f"{r7:.0f} mm", band(r7/300)],
                   ["Low-lying ground", f"{elev:.0f} m elevation", band(1-elev/300)]],
-        "fire": [["Temperature", f"{temp[i]} °C", temp_band],
+        "fire": [["Temperature", f"{temp[i]} °C", band((temp[i]-20)/22)],
                  ["Dry air", f"{hum[i]}% humidity", band((80-hum[i])/65)],
                  ["Wind", f"{wind[i]} km/h", band(wind[i]/40)],
                  ["Recent rain (lowers risk)", f"{r7:.0f} mm", band(r7/50)]]}
     return {"factors": factors, "elevation": elev, "lat": lat, "lon": lon, "flood": flood, "fire": fire,
             "flood_level": level(flood), "fire_level": level(fire),
             "method": "trained model" if ml is not None else "rule-based index",
-            "today": {"rain": rain[i], "temp": temp[i], "humidity": hum[i], "wind": wind[i],
-                      "rainfall_level": rainfall_level(rain[i]), "temperature_level": temp_band.lower()},
+            "today": {"rain": rain[i], "temp": temp[i], "humidity": hum[i], "wind": wind[i]},
             "forecast": [{"date": t, "rain": r} for t, r in zip(day["time"][i:], rain[i:])]}
 
 async def hotspots(lat, lon):

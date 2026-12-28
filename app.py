@@ -43,7 +43,7 @@ async def check_alerts():
         for hazard in ("flood", "fire", "heavy rain"):
             if hazard == "heavy rain":
                 score = round(res["today"]["rain"])
-                lvl = risk.rainfall_level(score)
+                lvl = "critical" if score >= 115.6 else "high" if score >= 64.5 else "low"
             else:
                 lvl, score = res[f"{hazard}_level"], res[hazard]
             if lvl not in ("high", "critical"): continue
@@ -92,17 +92,8 @@ async def heatmap(lat: float = LAT, lon: float = LON):
     pts = [(lat+y*0.25, lon+x*0.25) for y in range(-2, 3) for x in range(-2, 3)]
     try: data = await risk.fetch(pts)
     except httpx.HTTPError: raise HTTPException(502, "Weather service unavailable. Try again shortly.")
-    result = []
-    for (a, b), d in zip(pts, data):
-        assessment = risk.assess(d, a, b)
-        result.append({
-            **{k: v for k, v in assessment.items() if k in ("lat", "lon", "flood", "fire", "elevation")},
-            "temperature": assessment["today"]["temp"],
-            "rainfall": assessment["today"]["rain"],
-            "temperature_level": assessment["today"]["temperature_level"],
-            "rainfall_level": assessment["today"]["rainfall_level"],
-        })
-    return result
+    return [{k: v for k, v in risk.assess(d, a, b).items() if k in ("lat", "lon", "flood", "fire", "elevation")}
+            for (a, b), d in zip(pts, data)]
 
 @app.get("/api/fires")
 async def fires(lat: float = LAT, lon: float = LON):

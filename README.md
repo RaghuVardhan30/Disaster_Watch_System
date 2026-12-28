@@ -5,7 +5,7 @@ Flood and wildfire early-warning prototype: FastAPI, scikit-learn, Leaflet.
 - 7-day rainfall forecast (from Open-Meteo)
 - Flood risk: rule-based index, or a Random Forest you train on historical data
 - Wildfire weather index, plus NASA FIRMS satellite hotspots (free key)
-- Location heatmap (5x5 grid) with Street/Satellite basemaps and Rainfall/Temperature overlays
+- Location heatmap (5x5 grid)
 - Alerts every 30 minutes, logged and optionally sent to Telegram
 
 ## Run (Python 3.10+)
