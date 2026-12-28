@@ -2,7 +2,7 @@ fastapi
 uvicorn
 httpx
 python-dotenv
-scikit-learn==X.Y.Z
+scikit-learn==1.7.2
 joblib
 numpy
 pytest
