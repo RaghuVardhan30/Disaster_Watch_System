@@ -7,9 +7,12 @@ Flood and wildfire risk prediction prototype built with FastAPI, scikit-learn an
 
 ## Features
 - **Flood risk:** trained machine learning model near the training location, rule-based index elsewhere
-- **Rainfall forecast:** 7-day forecast from Open-Meteo
+- **Rainfall prediction:** 7-day rain-chance cards from Open-Meteo's best-match model, shown as percentages
 - **Wildfire analysis:** weather-based risk index, plus optional NASA FIRMS satellite hotspots
 - **Risk heatmap:** flood and wildfire risk on a 5x5 location grid
+- **Map summary:** highest 7-day maximum temperature and daily rainfall amount for the searched area beside the map
+- **Satellite view:** switch the Leaflet map between OpenStreetMap and Esri World Imagery
+- **Current weather:** live temperature, humidity, wind and precipitation from Open-Meteo
 - **Location analysis:** search by place or coordinates, compare locations and find low-lying ground
 - **Score explanations:** shows the weather and terrain conditions behind the risk
 - **Alerts:** high and critical risk and heavy rain warnings, with history, browser notifications and optional Telegram messages
@@ -35,6 +38,13 @@ Flood and wildfire risk prediction prototype built with FastAPI, scikit-learn an
 | `chat.py` | Chatbot |
 | `static/` | Dashboard and model lab |
 | `tests/` | Unit tests |
+
+## Latest dashboard changes
+- The Rainfall prediction page shows seven daily rain chances as percentages, using the highest hourly precipitation probability for each day.
+- The map has a Street / Satellite layer selector. Satellite uses Esri World Imagery.
+- Searching a place or clicking the map updates a side panel with the highest forecast temperature and highest forecast rainfall amount for the next seven days.
+- Current weather uses Open-Meteo's live current conditions rather than daily maximum or mean values.
+- Forecast requests use Open-Meteo's `best_match` model.
 
 ## Run locally
 Requires Python 3.10+ and an internet connection.
@@ -69,6 +79,7 @@ Hosted on Render.
 ## Limitations
 - The flood target is *modelled* river discharge (GloFAS) above its 95th percentile, not observed floods.
 - Training uses historical weather data, while live inputs come from a forecast model.
+- Weather forecasts are probabilistic and can differ from Google Weather because providers use different models, locations, update times and data sources.
 - Risk index weights are hand-chosen and not validated.
 - The chatbot handles a fixed set of topics and is not a generative AI model.
 - On free hosting, alert checks pause while the app sleeps and alert history can reset.

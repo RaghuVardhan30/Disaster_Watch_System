@@ -5,6 +5,8 @@ import httpx, joblib
 
 FORECAST = "https://api.open-meteo.com/v1/forecast"
 DAILY = "precipitation_sum,temperature_2m_max,relative_humidity_2m_mean,wind_speed_10m_max"
+CURRENT = "temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation"
+HOURLY = "precipitation_probability,precipitation"
 MODEL_PATH = Path(__file__).parent / "model.joblib"
 PAST = 30
 
@@ -41,7 +43,9 @@ def flood_model(lat, lon, rain, i, month):
 async def fetch(points):
     params = {"latitude": ",".join(f"{a:.4f}" for a, _ in points),
               "longitude": ",".join(f"{b:.4f}" for _, b in points),
-              "daily": DAILY, "past_days": PAST, "forecast_days": 7, "timezone": "auto"}
+              "daily": DAILY, "current": CURRENT, "hourly": HOURLY,
+              "past_days": PAST, "forecast_days": 7, "timezone": "auto",
+              "models": "best_match"}
     async with httpx.AsyncClient(timeout=30) as c:
         r = await c.get(FORECAST, params=params)
         r.raise_for_status()
@@ -50,6 +54,7 @@ async def fetch(points):
 
 def assess(d, lat, lon):
     day = d["daily"]
+    current = d.get("current", {})
     clean = lambda k: [v or 0 for v in day[k]]
     rain, temp = clean("precipitation_sum"), clean("temperature_2m_max")
     hum, wind = clean("relative_humidity_2m_mean"), clean("wind_speed_10m_max")
@@ -68,11 +73,21 @@ def assess(d, lat, lon):
                  ["Dry air", f"{hum[i]}% humidity", band((80-hum[i])/65)],
                  ["Wind", f"{wind[i]} km/h", band(wind[i]/40)],
                  ["Recent rain (lowers risk)", f"{r7:.0f} mm", band(r7/50)]]}
+    probabilities = [None] * 7
+    if d.get("hourly", {}).get("time"):
+        hourly = d["hourly"]
+        for date_index, date in enumerate(day["time"][i:i+7]):
+            values = [p for t, p in zip(hourly["time"], hourly["precipitation_probability"])
+                      if t[:10] == date and p is not None]
+            probabilities[date_index] = round(max(values)) if values else None
     return {"factors": factors, "elevation": elev, "lat": lat, "lon": lon, "flood": flood, "fire": fire,
             "flood_level": level(flood), "fire_level": level(fire),
             "method": "trained model" if ml is not None else "rule-based index",
-            "today": {"rain": rain[i], "temp": temp[i], "humidity": hum[i], "wind": wind[i]},
-            "forecast": [{"date": t, "rain": r} for t, r in zip(day["time"][i:], rain[i:])]}
+            "today": {"rain": current.get("precipitation", rain[i]), "temp": current.get("temperature_2m", temp[i]),
+                      "humidity": current.get("relative_humidity_2m", hum[i]),
+                      "wind": current.get("wind_speed_10m", wind[i])},
+            "forecast": [{"date": t, "rain": r, "temperature": x, "probability": p}
+                         for t, r, x, p in zip(day["time"][i:], rain[i:], temp[i:], probabilities)]}
 
 async def hotspots(lat, lon):
     key = os.getenv("FIRMS_KEY")

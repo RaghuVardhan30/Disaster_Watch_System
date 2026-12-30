@@ -30,8 +30,9 @@ def reply(kind, r):
     if kind in ("flood", "fire"):
         return f"{kind.title()} risk here is {r[kind]}/100 ({r[kind+'_level']}). This is experimental, so check official warnings."
     if kind == "rain":
-        days = ", ".join(f"{d['date'][5:]}: {d['rain']:.0f} mm" for d in r["forecast"])
-        return f"Rainfall forecast (month-day) from Open-Meteo: {days}."
+        days = ", ".join(f"{d['date'][5:]}: {d['probability']}% rain chance" if d["probability"] is not None
+                         else f"{d['date'][5:]}: rain chance unavailable" for d in r["forecast"])
+        return f"Rainfall prediction (month-day) from Open-Meteo best-match forecast: {days}."
     if kind == "weather":
         t = r["today"]
         return f"Today: {t['temp']} °C, {t['humidity']}% humidity, {t['rain']} mm rain, wind {t['wind']} km/h."
