@@ -10,7 +10,7 @@ h1,h2,h3,.brand,.metric strong{font-family:"Barlow Condensed",sans-serif;margin:
 .sidebar{width:235px;flex:none;background:#071827;color:#fff;padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .brand{font-size:1.65rem;padding:0 8px 18px}.brand small{display:block;font:400 .72rem "Source Sans 3";color:#91aabd;margin-top:4px}
 .sidebar nav{display:flex;flex-direction:column;gap:5px}.sidebar a{color:#b8cbd6;text-decoration:none;padding:10px 12px;border-radius:7px}
-.sidebar a:hover,.sidebar a[aria-current=page]{background:#1688c8;color:#fff}.sidebar .sos{margin-top:auto;background:#c93446;padding:12px;border-radius:8px;text-align:center;font-weight:600}
+.sidebar a:hover,.sidebar a[aria-current=page]{background:#1688c8;color:#fff}
 .main{flex:1;min-width:0}.topbar{height:68px;background:#071827;color:#fff;padding:10px 22px;display:flex;gap:14px;align-items:center;position:sticky;top:0;z-index:1000}
 .topbar form{display:flex;gap:8px}.topbar input{background:#102737;color:#fff;border:1px solid #31586a;border-radius:5px;padding:8px;width:105px}
 .topbar #sf{position:relative}.topbar #name{width:230px}.topbar button{padding:8px 12px;border:0;border-radius:5px;background:#1688c8;color:#fff;font-weight:600}
@@ -44,12 +44,11 @@ input{width:130px}button{cursor:pointer;font-weight:600}button[aria-pressed=true
 #log p{margin:0;padding:8px 10px;border-radius:8px;background:#dce7ea;max-width:90%}#log p.me{align-self:flex-end;background:#1688c8;color:#fff}
 #cf{margin:0;padding:8px;flex-wrap:nowrap}#cf input{flex:1;width:auto;min-width:0}
 @media(max-width:1050px){.metrics{grid-template-columns:repeat(2,1fr)}.dash-grid{grid-template-columns:1fr}.alerts-panel{min-height:auto}}
-@media(max-width:800px){body{display:block}.sidebar{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap}.sidebar nav{flex-direction:row;flex-wrap:wrap}.sidebar .sos{display:none}.main{width:100%}.topbar{position:static;height:auto;flex-wrap:wrap}.topbar #sf{width:100%}.topbar #name{width:calc(100vw - 115px)}.content{padding:16px}.metrics{grid-template-columns:1fr 1fr}#map-layout{grid-template-columns:1fr}#map-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.map-stat{border:0}#bars{grid-template-columns:repeat(4,minmax(90px,1fr))}}
+@media(max-width:800px){body{display:block}.sidebar{width:100%;height:auto;position:static;flex-direction:row;flex-wrap:wrap}.sidebar nav{flex-direction:row;flex-wrap:wrap}.main{width:100%}.topbar{position:static;height:auto;flex-wrap:wrap}.topbar #sf{width:100%}.topbar #name{width:calc(100vw - 115px)}.content{padding:16px}.metrics{grid-template-columns:1fr 1fr}#map-layout{grid-template-columns:1fr}#map-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}.map-stat{border:0}#bars{grid-template-columns:repeat(4,minmax(90px,1fr))}}
 @media(max-width:560px){.metrics{grid-template-columns:1fr}.tools-grid{grid-template-columns:1fr 1fr}#bars{grid-template-columns:repeat(2,minmax(90px,1fr))}.topbar form{width:100%}.topbar input{width:80px}}
 </style></head><body>
 <aside class="sidebar"><div class="brand">DisasterWatch<small>Predict • Prepare • Protect</small></div>
-<nav><a href="#dashboard" aria-current="page">Dashboard</a><a href="#place">Location Risk Analysis</a><a href="#flood">Flood Monitoring</a><a href="#rain">Rainfall Prediction</a><a href="#fire">Wildfire Analysis</a><a href="#heatmap">Live Disaster Map</a><a href="#alerts">Alert Center</a><a href="/lab">Model Lab</a></nav>
-<div class="sos">Emergency SOS<br><small>Call emergency services</small></div></aside>
+<nav><a href="#dashboard" aria-current="page">Dashboard</a><a href="#place">Location Risk Analysis</a><a href="#flood">Flood Monitoring</a><a href="#rain">Rainfall Prediction</a><a href="#fire">Wildfire Analysis</a><a href="#heatmap">Live Disaster Map</a><a href="#alerts">Alert Center</a><a href="/lab">Model Lab</a></nav></aside>
 <div class="main"><header class="topbar">
 <form id="sf"><input id="name" placeholder="Search for a location..." required><button>Search</button><div id="hits"></div></form>
 <form id="f"><input id="lat" type="number" step="any" min="-85" max="85" value="26.14" aria-label="Latitude" required><input id="lon" type="number" step="any" min="-175" max="175" value="91.74" aria-label="Longitude" required><button>Check coordinates</button></form>
